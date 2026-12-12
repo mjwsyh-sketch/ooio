@@ -1,0 +1,31 @@
+name: Build Prophet Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Python libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts pillow
+
+      - name: Run video script
+        run: python story_video.py
+
+      - name: Upload generated video
+        uses: actions/upload-artifact@v4
+        with:
+          name: prophet-short-video
+          path: output_short.mp4
