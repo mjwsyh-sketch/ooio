@@ -68,6 +68,15 @@ def lerp(a: float, b: float, t: float) -> float:
     return a + (b - a) * t
 
 
+def rgba_int(r: float, g: float, b: float, a: float) -> Tuple[int, int, int, int]:
+    return (
+        int(clamp(r, 0.0, 255.0)),
+        int(clamp(g, 0.0, 255.0)),
+        int(clamp(b, 0.0, 255.0)),
+        int(clamp(a, 0.0, 255.0)),
+    )
+
+
 def scene_mode_at(t: float, total_duration: float) -> Tuple[str, float]:
     walk_end = max(12.0, total_duration * 0.28)
     blend_window = 3.0
@@ -308,10 +317,12 @@ def draw_ancient_civilization_and_trees(
     layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
 
-    arch_r = int(lerp(38, 125, morning_mix) + 55 * flash)
-    arch_g = int(lerp(33, 102, morning_mix) + 58 * flash)
-    arch_b = int(lerp(42, 82, morning_mix) + 72 * flash)
-    arch_col = (arch_r, arch_g, arch_b, 235)
+    arch_col = rgba_int(
+        lerp(38, 125, morning_mix) + 55 * flash,
+        lerp(33, 102, morning_mix) + 58 * flash,
+        lerp(42, 82, morning_mix) + 72 * flash,
+        235,
+    )
 
     buildings = [
         (80, horizon_y - 95, 110, 115, True),
@@ -323,7 +334,7 @@ def draw_ancient_civilization_and_trees(
     ]
     for bx, by, bw, bh, has_dome in buildings:
         draw.rectangle([bx, by, bx + bw, by + bh], fill=arch_col)
-        win_col = (22, 20, 28, 190) if morning_mix < 0.5 else (85, 68, 52, 160)
+        win_col = rgba_int(22, 20, 28, 190) if morning_mix < 0.5 else rgba_int(85, 68, 52, 160)
         for wx in range(int(bx + 18), int(bx + bw - 18), 28):
             draw.rectangle([wx, by + 22, wx + 12, by + 44], fill=win_col)
         if has_dome:
@@ -340,18 +351,18 @@ def draw_ancient_civilization_and_trees(
         (125, horizon_y + 45, 250, -1.0, 0.0),
         (975, horizon_y + 60, 195, 0.8, 0.7),
     ]
-    leaf_col = (
-        int(lerp(24, 48, morning_mix) + 48 * flash),
-        int(lerp(36, 118, morning_mix) + 56 * flash),
-        int(lerp(32, 54, morning_mix) + 64 * flash),
-        245,
+    leaf_rgb = (
+        lerp(24, 48, morning_mix) + 48 * flash,
+        lerp(36, 118, morning_mix) + 56 * flash,
+        lerp(32, 54, morning_mix) + 64 * flash,
     )
-    trunk_col = (
-        int(lerp(44, 88, morning_mix) + 45 * flash),
-        int(lerp(32, 58, morning_mix) + 40 * flash),
-        int(lerp(26, 38, morning_mix) + 38 * flash),
-        250,
+    trunk_rgb = (
+        lerp(44, 88, morning_mix) + 45 * flash,
+        lerp(32, 58, morning_mix) + 40 * flash,
+        lerp(26, 38, morning_mix) + 38 * flash,
     )
+    leaf_col = rgba_int(leaf_rgb[0], leaf_rgb[1], leaf_rgb[2], 245)
+    trunk_col = rgba_int(trunk_rgb[0], trunk_rgb[1], trunk_rgb[2], 250)
 
     for tx, ty, th, lean, ph in side_trees:
         sway = (math.sin(t * 1.85 + ph) * 18.0 + math.cos(t * 3.2 + ph) * 6.0) * lean
@@ -372,17 +383,17 @@ def draw_ancient_civilization_and_trees(
         draw.ellipse([top_x - 56, top_y - 42, top_x + 56, top_y + 32], fill=leaf_col)
 
     if morning_mix > 0.02:
-        t_alpha = int(clamp(250 * morning_mix, 0, 250))
+        t_alpha = 250.0 * morning_mix
         big_x = WIDTH * 0.50
-        big_base_y = horizon_y + 135
-        big_top_y = horizon_y - 265
+        big_base_y = horizon_y + 135.0
+        big_top_y = horizon_y - 265.0
         sway_big = math.sin(t * 1.4) * 14.0
-        big_trunk = (*trunk_col, t_alpha)
-        big_leaf = (*leaf_col, t_alpha)
-        bright_leaf = (
-            int(lerp(42, 82, morning_mix)),
-            int(lerp(65, 152, morning_mix)),
-            int(lerp(45, 68, morning_mix)),
+        big_trunk = rgba_int(trunk_rgb[0], trunk_rgb[1], trunk_rgb[2], t_alpha)
+        big_leaf = rgba_int(leaf_rgb[0], leaf_rgb[1], leaf_rgb[2], t_alpha)
+        bright_leaf = rgba_int(
+            lerp(42, 82, morning_mix),
+            lerp(65, 152, morning_mix),
+            lerp(45, 68, morning_mix),
             t_alpha,
         )
 
@@ -395,17 +406,17 @@ def draw_ancient_civilization_and_trees(
             ang = -math.pi * 0.5 + b_i * 0.34 + math.sin(t * 1.7 + b_i) * 0.08
             blen = 165.0
             bx2 = big_x + sway_big + math.cos(ang) * blen
-            by2 = big_top_y + 25 + math.sin(ang) * blen
-            draw.line([(big_x + sway_big, big_top_y + 20), (bx2, by2)], fill=big_trunk, width=12)
+            by2 = big_top_y + 25.0 + math.sin(ang) * blen
+            draw.line([(big_x + sway_big, big_top_y + 20.0), (bx2, by2)], fill=big_trunk, width=12)
             draw.ellipse([bx2 - 88, by2 - 64, bx2 + 88, by2 + 64], fill=big_leaf)
 
         draw.ellipse([big_x + sway_big - 230, big_top_y - 140, big_x + sway_big + 230, big_top_y + 70], fill=big_leaf)
         draw.ellipse([big_x + sway_big - 170, big_top_y - 165, big_x + sway_big + 150, big_top_y + 20], fill=bright_leaf)
 
-    sand_col = (
-        int(lerp(62, 168, morning_mix) + 48 * flash),
-        int(lerp(46, 134, morning_mix) + 42 * flash),
-        int(lerp(34, 92, morning_mix) + 38 * flash),
+    sand_col = rgba_int(
+        lerp(62, 168, morning_mix) + 48 * flash,
+        lerp(46, 134, morning_mix) + 42 * flash,
+        lerp(34, 92, morning_mix) + 38 * flash,
         120,
     )
     for r_i in range(4):
@@ -465,9 +476,9 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
         sdraw_sun = ImageDraw.Draw(sun_layer)
         sun_x = WIDTH * 0.78
         sun_y = horizon_y - 260
-        s_alpha = int(clamp(220 * morning_mix, 0, 220))
-        sdraw_sun.ellipse([sun_x - 140, sun_y - 140, sun_x + 140, sun_y + 140], fill=(255, 235, 175, int(s_alpha * 0.35)))
-        sdraw_sun.ellipse([sun_x - 68, sun_y - 68, sun_x + 68, sun_y + 68], fill=(255, 246, 210, s_alpha))
+        s_alpha = 220.0 * morning_mix
+        sdraw_sun.ellipse([sun_x - 140, sun_y - 140, sun_x + 140, sun_y + 140], fill=rgba_int(255, 235, 175, s_alpha * 0.35))
+        sdraw_sun.ellipse([sun_x - 68, sun_y - 68, sun_x + 68, sun_y + 68], fill=rgba_int(255, 246, 210, s_alpha))
         img = Image.alpha_composite(img.convert("RGBA"), sun_layer.filter(ImageFilter.GaussianBlur(radius=16))).convert("RGB")
 
     star_vis = clamp(1.0 - morning_mix * 1.35, 0.0, 1.0)
@@ -483,10 +494,10 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
             twinkle = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 3.4 + phase))
             alpha = int(clamp(240 * twinkle * (1.0 - 0.55 * flash) * star_vis, 0, 245))
             if alpha > 5:
-                sdraw.ellipse([sx - rad, sy - rad, sx + rad, sy + rad], fill=(255, 248, 225, alpha))
+                sdraw.ellipse([sx - rad, sy - rad, sx + rad, sy + rad], fill=rgba_int(255, 248, 225, alpha))
                 if rad > 2.6 and twinkle > 0.78:
-                    sdraw.line([(sx - rad * 2.2, sy), (sx + rad * 2.2, sy)], fill=(255, 248, 225, int(alpha * 0.55)), width=1)
-                    sdraw.line([(sx, sy - rad * 2.2), (sx, sy + rad * 2.2)], fill=(255, 248, 225, int(alpha * 0.55)), width=1)
+                    sdraw.line([(sx - rad * 2.2, sy), (sx + rad * 2.2, sy)], fill=rgba_int(255, 248, 225, alpha * 0.55), width=1)
+                    sdraw.line([(sx, sy - rad * 2.2), (sx, sy + rad * 2.2)], fill=rgba_int(255, 248, 225, alpha * 0.55), width=1)
         img = Image.alpha_composite(img.convert("RGBA"), star_layer).convert("RGB")
 
     cloud_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -499,15 +510,14 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
         cy = cloud_rng.uniform(70, horizon_y - 140)
         cw = cloud_rng.uniform(160, 310)
         ch = cloud_rng.uniform(42, 78)
-        c_alpha = int(clamp(lerp(105, 70, morning_mix) + 85 * flash, 55, 195))
-        c_rgb = (
-            int(lerp(38, 248, morning_mix) + 145 * flash),
-            int(lerp(44, 248, morning_mix) + 155 * flash),
-            int(lerp(62, 255, morning_mix) + 185 * flash),
-            c_alpha,
+        c_col = rgba_int(
+            lerp(38, 248, morning_mix) + 145 * flash,
+            lerp(44, 248, morning_mix) + 155 * flash,
+            lerp(62, 255, morning_mix) + 185 * flash,
+            lerp(105, 70, morning_mix) + 85 * flash,
         )
-        cdraw.ellipse([cx - cw * 0.5, cy - ch * 0.5, cx + cw * 0.5, cy + ch * 0.5], fill=c_rgb)
-        cdraw.ellipse([cx - cw * 0.25, cy - ch * 0.75, cx + cw * 0.35, cy + ch * 0.35], fill=c_rgb)
+        cdraw.ellipse([cx - cw * 0.5, cy - ch * 0.5, cx + cw * 0.5, cy + ch * 0.5], fill=c_col)
+        cdraw.ellipse([cx - cw * 0.25, cy - ch * 0.75, cx + cw * 0.35, cy + ch * 0.35], fill=c_col)
 
     if flash > 0.12:
         bolt_x = WIDTH * 0.72 + math.sin(t * 7.0) * 15.0
@@ -518,8 +528,7 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
             bolt_x += b_rng.uniform(-38, 38)
             bolt_y += 65.0
             pts.append((bolt_x, bolt_y))
-        b_alpha = int(clamp(235 * flash, 0, 240))
-        cdraw.line(pts, fill=(240, 248, 255, b_alpha), width=6)
+        cdraw.line(pts, fill=rgba_int(240, 248, 255, 235 * flash), width=6)
 
     img = Image.alpha_composite(img.convert("RGBA"), cloud_layer.filter(ImageFilter.GaussianBlur(radius=14))).convert("RGB")
     img = draw_ancient_civilization_and_trees(img, float(horizon_y), t, flash, morning_mix)
@@ -527,10 +536,10 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
     dune_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     ddraw = ImageDraw.Draw(dune_layer)
     near_dune = []
-    dune_col = (
-        int(lerp(34, 152, morning_mix) + 36 * flash),
-        int(lerp(25, 118, morning_mix) + 32 * flash),
-        int(lerp(22, 82, morning_mix) + 38 * flash),
+    dune_col = rgba_int(
+        lerp(34, 152, morning_mix) + 36 * flash,
+        lerp(25, 118, morning_mix) + 32 * flash,
+        lerp(22, 82, morning_mix) + 38 * flash,
         255,
     )
     for x in range(-40, WIDTH + 80, 40):
@@ -548,13 +557,13 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
         rain_rng = random.Random(77)
         wind_dx = -16.0 + math.sin(t * 1.6) * 5.0
         drop_len = 28.0
-        r_alpha = int(clamp(58 * rain_vis, 0, 65))
+        r_col = rgba_int(205, 222, 245, 58 * rain_vis)
         for _ in range(95):
             rx_base = rain_rng.uniform(0, WIDTH + 120)
             ry_base = rain_rng.uniform(0, HEIGHT)
             rx = (rx_base + t * (-190.0 + wind_dx * 2.0)) % (WIDTH + 120) - 60
             ry = (ry_base + t * 1350.0) % HEIGHT
-            rdraw.line([(rx, ry), (rx + wind_dx * 0.45, ry + drop_len)], fill=(205, 222, 245, r_alpha), width=2)
+            rdraw.line([(rx, ry), (rx + wind_dx * 0.45, ry + drop_len)], fill=r_col, width=2)
         img = Image.alpha_composite(img.convert("RGBA"), rain_layer).convert("RGB")
 
     return img, float(horizon_y), flash
@@ -599,21 +608,9 @@ def draw_robed_character(
     head_x = shoulder_x + math.sin(head_tilt) * (42.0 * scale)
     head_y = shoulder_y - 74.0 * scale + head_nod
 
-    r_col = (
-        int(clamp(robe_tint[0] + 28 * flash, 0, 255)),
-        int(clamp(robe_tint[1] + 28 * flash, 0, 255)),
-        int(clamp(robe_tint[2] + 34 * flash, 0, 255)),
-    )
-    tu_col = (
-        int(clamp(tunic_tint[0] + 18 * flash, 0, 255)),
-        int(clamp(tunic_tint[1] + 18 * flash, 0, 255)),
-        int(clamp(tunic_tint[2] + 20 * flash, 0, 255)),
-    )
-    tb_col = (
-        int(clamp(turban_tint[0] + 24 * flash, 0, 255)),
-        int(clamp(turban_tint[1] + 26 * flash, 0, 255)),
-        int(clamp(turban_tint[2] + 24 * flash, 0, 255)),
-    )
+    r_col = rgba_int(robe_tint[0] + 28 * flash, robe_tint[1] + 28 * flash, robe_tint[2] + 34 * flash, 248)
+    tu_col = rgba_int(tunic_tint[0] + 18 * flash, tunic_tint[1] + 18 * flash, tunic_tint[2] + 20 * flash, 248)
+    tb_col = rgba_int(turban_tint[0] + 24 * flash, turban_tint[1] + 26 * flash, turban_tint[2] + 24 * flash, 250)
 
     fig_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     fdraw = ImageDraw.Draw(fig_layer)
@@ -633,22 +630,22 @@ def draw_robed_character(
             knee_x = (l_hip_x + foot_x) * 0.5 + (10.0 * scale if stride_x > 0 else -4.0 * scale)
             knee_y = (l_hip_y + foot_y) * 0.5 - foot_lift * 0.35
 
-            fdraw.line([(l_hip_x, l_hip_y), (knee_x, knee_y), (foot_x, foot_y)], fill=(*tu_col, 245), width=leg_w)
+            fdraw.line([(l_hip_x, l_hip_y), (knee_x, knee_y), (foot_x, foot_y)], fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 245), width=leg_w)
             fdraw.ellipse(
                 [foot_x - 14 * scale, foot_y - 7 * scale, foot_x + 22 * scale, foot_y + 9 * scale],
-                fill=(72, 46, 30, 245),
+                fill=rgba_int(72, 46, 30, 245),
             )
 
         for d_i in range(4):
             dust_x = cx - (25 + d_i * 18) * scale + math.sin(stride_phase * 2.0 + d_i) * (10 * scale)
             dust_y = base_y - (3 + d_i * 4) * scale
             dust_r = (5 + d_i * 2) * scale
-            fdraw.ellipse([dust_x - dust_r, dust_y - dust_r * 0.6, dust_x + dust_r, dust_y + dust_r * 0.6], fill=(185, 162, 132, 75))
+            fdraw.ellipse([dust_x - dust_r, dust_y - dust_r * 0.6, dust_x + dust_r, dust_y + dust_r * 0.6], fill=rgba_int(185, 162, 132, 75))
     else:
         sit_w = 136 * scale
         fdraw.ellipse(
             [hip_x - sit_w * 0.6, base_y - 22 * scale, hip_x + sit_w * 0.6, base_y + 12 * scale],
-            fill=(*tu_col, 235),
+            fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 235),
         )
 
     tunic_top_w = 96 * scale
@@ -660,14 +657,14 @@ def draw_robed_character(
         (hip_x + tunic_bot_w * 0.52, bot_y_val),
         (hip_x - tunic_bot_w * 0.52, bot_y_val),
     ]
-    fdraw.polygon(tunic_pts, fill=(*tu_col, 248))
+    fdraw.polygon(tunic_pts, fill=tu_col)
 
     for fold_i in range(-2, 3):
         fx_top = shoulder_x + fold_i * (15 * scale)
         fx_bot = hip_x + fold_i * (22 * scale) + math.sin(stride_phase + fold_i) * (3 * scale)
         fdraw.line(
             [(fx_top, shoulder_y + 18 * scale), (fx_bot, bot_y_val - 6 * scale)],
-            fill=(145, 130, 110, 110),
+            fill=rgba_int(145, 130, 110, 110),
             width=max(2, int(3 * scale)),
         )
 
@@ -675,7 +672,7 @@ def draw_robed_character(
     belt_half_w = 54 * scale
     fdraw.rectangle(
         [shoulder_x - belt_half_w, belt_y - 9 * scale, shoulder_x + belt_half_w, belt_y + 9 * scale],
-        fill=(122, 46, 36, 235),
+        fill=rgba_int(122, 46, 36, 235),
     )
 
     cloak_sway = body_sway * 1.15 + math.sin(stride_phase - 0.5) * (7 * scale)
@@ -693,10 +690,10 @@ def draw_robed_character(
         (hip_x + 36 * scale + cloak_sway * 0.4, bot_y_val - 2 * scale),
         (shoulder_x + 24 * scale, shoulder_y + 122 * scale),
     ]
-    fdraw.polygon(left_cloak, fill=(*r_col, 248))
-    fdraw.polygon(right_cloak, fill=(*r_col, 248))
-    fdraw.line([left_cloak[1], left_cloak[2]], fill=(45, 28, 16, 135), width=max(2, int(4 * scale)))
-    fdraw.line([right_cloak[1], right_cloak[2]], fill=(45, 28, 16, 135), width=max(2, int(4 * scale)))
+    fdraw.polygon(left_cloak, fill=r_col)
+    fdraw.polygon(right_cloak, fill=r_col)
+    fdraw.line([left_cloak[1], left_cloak[2]], fill=rgba_int(45, 28, 16, 135), width=max(2, int(4 * scale)))
+    fdraw.line([right_cloak[1], right_cloak[2]], fill=rgba_int(45, 28, 16, 135), width=max(2, int(4 * scale)))
 
     hand_swing = (
         math.sin(stride_phase + math.pi) * (18 * scale if is_walking else 8 * scale)
@@ -712,13 +709,13 @@ def draw_robed_character(
     hand_y = elbow_y - 36 * scale - hand_lift * 0.75
 
     arm_w = max(8, int(24 * scale))
-    fdraw.line([(active_sh_x, active_sh_y), (elbow_x, elbow_y), (hand_x, hand_y)], fill=(*r_col, 245), width=arm_w)
+    fdraw.line([(active_sh_x, active_sh_y), (elbow_x, elbow_y), (hand_x, hand_y)], fill=rgba_int(r_col[0], r_col[1], r_col[2], 245), width=arm_w)
     palm_r = 14 * scale
-    fdraw.ellipse([hand_x - palm_r, hand_y - palm_r * 0.8, hand_x + palm_r, hand_y + palm_r * 0.8], fill=(224, 196, 162, 240))
+    fdraw.ellipse([hand_x - palm_r, hand_y - palm_r * 0.8, hand_x + palm_r, hand_y + palm_r * 0.8], fill=rgba_int(224, 196, 162, 240))
     for f_idx in range(-1, 3):
         fx = hand_x + hand_side * (8 * scale) + f_idx * (4 * scale)
         fy = hand_y - (10 + f_idx * 2) * scale
-        fdraw.line([(hand_x + hand_side * (4 * scale), hand_y - 4 * scale), (fx, fy)], fill=(224, 196, 162, 235), width=max(3, int(5 * scale)))
+        fdraw.line([(hand_x + hand_side * (4 * scale), hand_y - 4 * scale), (fx, fy)], fill=rgba_int(224, 196, 162, 235), width=max(3, int(5 * scale)))
 
     other_side = -hand_side
     o_sh_x = shoulder_x + other_side * (54 * scale)
@@ -728,17 +725,17 @@ def draw_robed_character(
     o_el_y = o_sh_y + 66 * scale
     o_hd_x = o_el_x + other_side * (14 * scale) + o_swing
     o_hd_y = o_el_y + 40 * scale
-    fdraw.line([(o_sh_x, o_sh_y), (o_el_x, o_el_y), (o_hd_x, o_hd_y)], fill=(*r_col, 240), width=arm_w)
-    fdraw.ellipse([o_hd_x - 12 * scale, o_hd_y - 10 * scale, o_hd_x + 12 * scale, o_hd_y + 10 * scale], fill=(224, 196, 162, 230))
+    fdraw.line([(o_sh_x, o_sh_y), (o_el_x, o_el_y), (o_hd_x, o_hd_y)], fill=rgba_int(r_col[0], r_col[1], r_col[2], 240), width=arm_w)
+    fdraw.ellipse([o_hd_x - 12 * scale, o_hd_y - 10 * scale, o_hd_x + 12 * scale, o_hd_y + 10 * scale], fill=rgba_int(224, 196, 162, 230))
 
     scarf_y = shoulder_y + 4 * scale
-    fdraw.ellipse([shoulder_x - 56 * scale, scarf_y - 16 * scale, shoulder_x + 56 * scale, scarf_y + 22 * scale], fill=(*tb_col, 245))
+    fdraw.ellipse([shoulder_x - 56 * scale, scarf_y - 16 * scale, shoulder_x + 56 * scale, scarf_y + 22 * scale], fill=rgba_int(tb_col[0], tb_col[1], tb_col[2], 245))
 
     turban_y = head_y - 22 * scale
-    fdraw.ellipse([head_x - 44 * scale, turban_y - 26 * scale, head_x + 44 * scale, turban_y + 18 * scale], fill=(*tb_col, 250))
+    fdraw.ellipse([head_x - 44 * scale, turban_y - 26 * scale, head_x + 44 * scale, turban_y + 18 * scale], fill=tb_col)
     fdraw.line(
         [(head_x - 34 * scale, turban_y - 6 * scale), (head_x + 34 * scale, turban_y + 4 * scale)],
-        fill=(*tu_col, 165),
+        fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 165),
         width=max(3, int(5 * scale)),
     )
 
@@ -748,18 +745,18 @@ def draw_robed_character(
     gdraw = ImageDraw.Draw(glow_layer)
 
     halo_r = (95 + 18 * speaking + 14 * mouth_pulse) * scale
-    gdraw.ellipse([head_x - halo_r * 1.7, head_y - halo_r * 1.7, head_x + halo_r * 1.7, head_y + halo_r * 1.7], fill=(255, 214, 130, 62))
-    gdraw.ellipse([head_x - halo_r * 1.15, head_y - halo_r * 1.15, head_x + halo_r * 1.15, head_y + halo_r * 1.15], fill=(255, 236, 180, 125))
+    gdraw.ellipse([head_x - halo_r * 1.7, head_y - halo_r * 1.7, head_x + halo_r * 1.7, head_y + halo_r * 1.7], fill=rgba_int(255, 214, 130, 62))
+    gdraw.ellipse([head_x - halo_r * 1.15, head_y - halo_r * 1.15, head_x + halo_r * 1.15, head_y + halo_r * 1.15], fill=rgba_int(255, 236, 180, 125))
 
     face_r = 35 * scale
-    gdraw.ellipse([head_x - face_r, head_y - face_r * 1.05, head_x + face_r, head_y + face_r * 1.1], fill=(255, 252, 238, 235))
+    gdraw.ellipse([head_x - face_r, head_y - face_r * 1.05, head_x + face_r, head_y + face_r * 1.1], fill=rgba_int(255, 252, 238, 235))
 
     mouth_y = head_y + 14 * scale + mouth_pulse * (3.5 * scale)
     mouth_rx = (9.0 + 7.5 * mouth_pulse) * scale
     mouth_ry = (4.5 + 8.5 * mouth_pulse) * scale
     if mouth_pulse > 0.08:
-        mouth_alpha = int(clamp(100 + 145 * mouth_pulse, 0, 250))
-        gdraw.ellipse([head_x - mouth_rx, mouth_y - mouth_ry, head_x + mouth_rx, mouth_y + mouth_ry], fill=(255, 255, 250, mouth_alpha))
+        mouth_alpha = 100.0 + 145.0 * mouth_pulse
+        gdraw.ellipse([head_x - mouth_rx, mouth_y - mouth_ry, head_x + mouth_rx, mouth_y + mouth_ry], fill=rgba_int(255, 255, 250, mouth_alpha))
 
     glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=21 * scale))
 
