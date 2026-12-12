@@ -16,7 +16,6 @@ FPS = 20
 VOICE = "ar-SA-HamedNeural"
 CHUNK_SECONDS = 30.0
 
-# قصة شاملة من الولادة إلى الوفاة مع انتقال طبيعي بين المشي وجلسة الصباح تحت الشجرة مع الصحابة
 STORY_SEGMENTS = [
     (
         "في مكة المكرمة، وُلد النبي محمد صلى الله عليه وآله في عام الفيل، فكان مولده نوراً وبداية رسالة رحمة وهداية للعالمين.",
@@ -70,11 +69,6 @@ def lerp(a: float, b: float, t: float) -> float:
 
 
 def scene_mode_at(t: float, total_duration: float) -> Tuple[str, float]:
-    """
-    يحدد نمط المشهد:
-    - 'walk': يمشون في البداية (حوالي أول 28% من الوقت)
-    - 'morning_tree': يصير صبح وكاعدين جوه شجرة وملتمين عليه حوالي 10 صحابة مع صوت عصافير
-    """
     walk_end = max(12.0, total_duration * 0.28)
     blend_window = 3.0
     if t < walk_end - blend_window:
@@ -99,16 +93,15 @@ def lightning_intensity(t: float, morning_mix: float) -> float:
     val = 0.0
     for start, dur in flashes:
         if start <= local_t <= start + dur:
-            x = (local_t - start) / dur
-            pulse = math.sin(math.pi * x) ** 1.6
-            val = max(val, pulse)
+            x = clamp((local_t - start) / dur, 0.0, 1.0)
+            s = max(0.0, math.sin(math.pi * x))
+            pulse = s ** 1.6
+            if pulse > val:
+                val = pulse
     return clamp(val * (1.0 - morning_mix * 2.5), 0.0, 1.0)
 
 
 def build_ambient_audio(duration: float, morning_start: float, out_amb_mp3: str) -> bool:
-    """
-    يولد صوتاً مدمجاً: هواء ومطر ورعد في بداية المشي، وصوت عصافير ونسيم صباحي هادئ عند الجلوس تحت الشجرة.
-    """
     if not shutil.which("ffmpeg"):
         return False
 
@@ -122,21 +115,18 @@ def build_ambient_audio(duration: float, morning_start: float, out_amb_mp3: str)
         "+1.9*between(mod(t,14),8.8,10.5)*sin(PI*(mod(t,14)-8.8)/1.7)"
     )
 
-    # صوت العصافير: نغمات تغريد متقطعة وعالية مفلترة تبدأ بعد التحول للصباح
     birds_expr = (
         f"0.22*between(t,{m_start:.2f},{m_end:.2f})*"
         "(0.5+0.5*sin(2*PI*3.7*t))*(0.5+0.5*sin(2*PI*1.3*t+0.7))"
     )
 
     filter_complex = (
-        # هواء ومطر في فترة المشي (تخفت بعد الصباح)
         f"anoisesrc=color=pink:amplitude=0.14:duration={dur_str},highpass=f=900,lowpass=f=4500,"
         f"volume='0.45*(1-0.82*between(t,{m_start:.2f},{m_end:.2f}))'[rain];"
         f"anoisesrc=color=brown:amplitude=0.22:duration={dur_str},lowpass=f=240,"
         f"volume='0.52-0.25*between(t,{m_start:.2f},{m_end:.2f})'[wind];"
         f"anoisesrc=color=brown:amplitude=0.65:duration={dur_str},lowpass=f=110,"
         f"volume='({thunder_expr})*(1-between(t,{m_start:.2f},{m_end:.2f}))':eval=frame[thunder];"
-        # صوت العصافير في فترة الصباح تحت الشجرة
         f"sine=frequency=2850:duration={dur_str},bandpass=f=2950:w=420,"
         f"volume='{birds_expr}':eval=frame[bird1];"
         f"sine=frequency=3420:duration={dur_str},bandpass=f=3450:w=480,"
@@ -346,7 +336,6 @@ def draw_ancient_civilization_and_trees(
                 fill=arch_col,
             )
 
-    # أشجار الأفق الجانبية
     side_trees = [
         (125, horizon_y + 45, 250, -1.0, 0.0),
         (975, horizon_y + 60, 195, 0.8, 0.7),
@@ -382,7 +371,6 @@ def draw_ancient_civilization_and_trees(
             draw.ellipse([end_x - cr, end_y - cr * 0.75, end_x + cr, end_y + cr * 0.75], fill=leaf_col)
         draw.ellipse([top_x - 56, top_y - 42, top_x + 56, top_y + 32], fill=leaf_col)
 
-    # شجرة كبيرة وارفة في الوسط/الخلفية لمشهد الصباح والجلوس تحتها
     if morning_mix > 0.02:
         t_alpha = int(clamp(250 * morning_mix, 0, 250))
         big_x = WIDTH * 0.50
@@ -414,7 +402,6 @@ def draw_ancient_civilization_and_trees(
         draw.ellipse([big_x + sway_big - 230, big_top_y - 140, big_x + sway_big + 230, big_top_y + 70], fill=big_leaf)
         draw.ellipse([big_x + sway_big - 170, big_top_y - 165, big_x + sway_big + 150, big_top_y + 20], fill=bright_leaf)
 
-    # تموج رمال الصحراء
     sand_col = (
         int(lerp(62, 168, morning_mix) + 48 * flash),
         int(lerp(46, 134, morning_mix) + 42 * flash),
@@ -439,7 +426,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
     walk_scroll = t * 55.0 * (1.0 - morning_mix)
     drift_y = math.cos(t * 0.16) * 8.0
 
-    # ألوان السماء: ليل عاصف في البداية ثم يتحول إلى صبح مشرق ناعم
     top_rgb = (
         int(lerp(10, 66, morning_mix) + 95 * flash),
         int(lerp(15, 128, morning_mix) + 108 * flash),
@@ -474,7 +460,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
             b = int(lerp(mid_rgb[2], hor_rgb[2], k))
         draw.rectangle([0, y, WIDTH, y + 4], fill=(r, g, b))
 
-    # شمس الصباح الناعمة عند التحول للصبح
     if morning_mix > 0.05:
         sun_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         sdraw_sun = ImageDraw.Draw(sun_layer)
@@ -485,7 +470,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
         sdraw_sun.ellipse([sun_x - 68, sun_y - 68, sun_x + 68, sun_y + 68], fill=(255, 246, 210, s_alpha))
         img = Image.alpha_composite(img.convert("RGBA"), sun_layer.filter(ImageFilter.GaussianBlur(radius=16))).convert("RGB")
 
-    # نجوم تلمع في السماء (تخفت نهاراً مع الصباح)
     star_vis = clamp(1.0 - morning_mix * 1.35, 0.0, 1.0)
     if star_vis > 0.02:
         rng = random.Random(42)
@@ -505,7 +489,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
                     sdraw.line([(sx, sy - rad * 2.2), (sx, sy + rad * 2.2)], fill=(255, 248, 225, int(alpha * 0.55)), width=1)
         img = Image.alpha_composite(img.convert("RGBA"), star_layer).convert("RGB")
 
-    # غيوم متحركة وبرق
     cloud_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     cdraw = ImageDraw.Draw(cloud_layer)
     cloud_rng = random.Random(108)
@@ -541,7 +524,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
     img = Image.alpha_composite(img.convert("RGBA"), cloud_layer.filter(ImageFilter.GaussianBlur(radius=14))).convert("RGB")
     img = draw_ancient_civilization_and_trees(img, float(horizon_y), t, flash, morning_mix)
 
-    # كثبان/أرض الصحراء
     dune_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     ddraw = ImageDraw.Draw(dune_layer)
     near_dune = []
@@ -559,7 +541,6 @@ def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[I
     ddraw.polygon(near_dune, fill=dune_col)
     img = Image.alpha_composite(img.convert("RGBA"), dune_layer.filter(ImageFilter.GaussianBlur(radius=1.5))).convert("RGB")
 
-    # مطر خفيف في فترة المشي فقط ويختفي عند الصباح
     rain_vis = clamp(1.0 - morning_mix * 1.5, 0.0, 1.0)
     if rain_vis > 0.02:
         rain_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -602,7 +583,6 @@ def draw_robed_character(
         bob_y = abs(math.sin(stride_phase)) * (8.5 * scale)
         body_sway = math.cos(stride_phase) * (8.5 * scale)
     else:
-        # جلسة هادئة تحت الشجرة مع تمايل خفيف وميلان للإنصات أو الكلام
         stride_phase = t * 1.4 + phase_offset
         step_forward_x = math.sin(t * 0.9 + phase_offset) * (3.0 * scale)
         bob_y = math.sin(t * 1.8 + phase_offset) * (2.5 * scale)
@@ -665,14 +645,12 @@ def draw_robed_character(
             dust_r = (5 + d_i * 2) * scale
             fdraw.ellipse([dust_x - dust_r, dust_y - dust_r * 0.6, dust_x + dust_r, dust_y + dust_r * 0.6], fill=(185, 162, 132, 75))
     else:
-        # جلسة متربعة/متكئة على الأرض تحت الشجرة
         sit_w = 136 * scale
         fdraw.ellipse(
             [hip_x - sit_w * 0.6, base_y - 22 * scale, hip_x + sit_w * 0.6, base_y + 12 * scale],
             fill=(*tu_col, 235),
         )
 
-    # الرداء الداخلي
     tunic_top_w = 96 * scale
     tunic_bot_w = 148 * scale if is_walking else 156 * scale
     bot_y_val = (hip_y + 28 * scale) if is_walking else (base_y - 8 * scale)
@@ -700,7 +678,6 @@ def draw_robed_character(
         fill=(122, 46, 36, 235),
     )
 
-    # العباءة الخارجية
     cloak_sway = body_sway * 1.15 + math.sin(stride_phase - 0.5) * (7 * scale)
     left_cloak = [
         (shoulder_x - 52 * scale, shoulder_y - 6 * scale),
@@ -721,7 +698,6 @@ def draw_robed_character(
     fdraw.line([left_cloak[1], left_cloak[2]], fill=(45, 28, 16, 135), width=max(2, int(4 * scale)))
     fdraw.line([right_cloak[1], right_cloak[2]], fill=(45, 28, 16, 135), width=max(2, int(4 * scale)))
 
-    # حركة اليد
     hand_swing = (
         math.sin(stride_phase + math.pi) * (18 * scale if is_walking else 8 * scale)
         + speaking * math.sin(t * 4.5 + phase_offset) * (15 * scale)
@@ -755,7 +731,6 @@ def draw_robed_character(
     fdraw.line([(o_sh_x, o_sh_y), (o_el_x, o_el_y), (o_hd_x, o_hd_y)], fill=(*r_col, 240), width=arm_w)
     fdraw.ellipse([o_hd_x - 12 * scale, o_hd_y - 10 * scale, o_hd_x + 12 * scale, o_hd_y + 10 * scale], fill=(224, 196, 162, 230))
 
-    # وشاح العنق والعمة
     scarf_y = shoulder_y + 4 * scale
     fdraw.ellipse([shoulder_x - 56 * scale, scarf_y - 16 * scale, shoulder_x + 56 * scale, scarf_y + 22 * scale], fill=(*tb_col, 245))
 
@@ -769,7 +744,6 @@ def draw_robed_character(
 
     fig_layer = fig_layer.filter(ImageFilter.GaussianBlur(radius=1.0))
 
-    # الوجه المضيء ونبض الحلك
     glow_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow_layer)
 
@@ -806,7 +780,6 @@ def render_frame(
     frame, horizon_y, flash = build_sky_clouds_lightning_and_rain(t, morning_mix)
     ground_y = horizon_y + 215
 
-    # 1. مرحلة المشي في البداية
     if morning_mix < 0.55:
         is_walk = True
         draw_robed_character(
@@ -842,9 +815,7 @@ def render_frame(
             turban_tint=(68, 82, 102),
         )
 
-    # 2. مرحلة الصباح والجلوس تحت الشجرة مع التفاف حوالي 10 صحابة حوله
     if morning_mix >= 0.45:
-        # صف خلفي من الصحابة (5 صحابة) يلتفون حول الجلسة تحت الشجرة
         back_companions = [
             (WIDTH * 0.14, ground_y - 12, 0.72, 0.3, (96, 72, 54), (210, 198, 176), (62, 88, 72)),
             (WIDTH * 0.30, ground_y - 18, 0.75, 1.1, (76, 86, 102), (214, 204, 184), (92, 74, 52)),
@@ -870,7 +841,6 @@ def render_frame(
                 turban_tint=tb_c,
             )
 
-        # الشخصية الرئيسية المتكلمة في الوسط تحت الشجرة
         draw_robed_character(
             canvas=frame,
             cx=WIDTH * 0.44,
@@ -888,7 +858,6 @@ def render_frame(
             turban_tint=(54, 92, 68),
         )
 
-        # صف أمامي وجانبي من الصحابة (5 صحابة إضافيين ليصبح العدد حوالي 10 صحابة ملتمين عليه)
         front_companions = [
             (WIDTH * 0.12, ground_y + 34, 0.82, 0.6, (72, 82, 96), (212, 202, 184), (96, 72, 48)),
             (WIDTH * 0.27, ground_y + 42, 0.84, 1.4, (108, 74, 46), (218, 208, 188), (64, 88, 74)),
