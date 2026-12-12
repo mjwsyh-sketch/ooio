@@ -15,47 +15,48 @@ HEIGHT = 1920
 FPS = 20
 VOICE = "ar-SA-HamedNeural"
 CHUNK_SECONDS = 30.0
+LOGO_PATH = "logo.png"
 
 STORY_SEGMENTS = [
     (
-        "في مكة المكرمة، وُلد النبي محمد صلى الله عليه وآله في عام الفيل، فكان مولده نوراً وبداية رسالة رحمة وهداية للعالمين.",
-        18.0,
+        "في الأيام الأخيرة من حياة النبي محمد صلى الله عليه وآله في المدينة المنورة، اشتد به وجع المرض في يوم الخميس.",
+        11.5,
     ),
     (
-        "نشأ يتيماً في كنف جده عبد المطلب ثم عمه أبي طالب، وتربى في بادية العرب على الصدق والأمانة والوفاء بالعهد.",
-        18.0,
+        "طلب النبي ممن حضر عنده صحيفة ودواة ليكتب لهم كتاباً، وقال إنه كتاب لن يضلوا بعده أبداً.",
+        11.5,
     ),
     (
-        "عُرف بين قومه بالصادق الأمين قبل البعثة، فكان يلجأ الناس إليه في حفظ أماناتهم وفصل خصوماتهم بحكمة وعدل.",
-        18.0,
+        "تباينت آراء الحاضرين، فبعضهم دعا إلى إحضار ما طلب، وبعضهم رأى أن كتاب الله كافٍ وأن الوجع قد اشتد به.",
+        12.0,
     ),
     (
-        "ولما بلغ الأربعين، نزل عليه الوحي في غار حراء بكلمات اقرأ، فحمل أمانة التبليغ ودعا إلى عبادة الله وحده ونبذ الظلم والفساد.",
-        20.0,
+        "علا الخلاف وكثر اللغط في حضرة النبي، وهو المقام الذي يقتضي السكينة والوقار والالتفاف حول أمره.",
+        11.5,
     ),
     (
-        "واجه الأذى والشدائد في مكة بصبر عظيم وثبات يقيني، هو وأصحابه الذين صبروا على البلاء حتى أذن الله بالفرج.",
-        20.0,
+        "فقال النبي صلى الله عليه وآله: قوموا عني ولا ينبغي عندي التنازع، ثم قال: دعوني فالذي أنا فيه خير.",
+        12.0,
     ),
     (
-        "ومع إشراقة الصباح وهدوء الطريق، اجتمع أصحابه حوله تحت ظل شجرة وارفة يستمعون إلى كلماته وحكمته في سكينة.",
-        22.0,
+        "لم يُكتب ذلك الكتاب الذي همّ به، وبقيت الحسرة في نفوس من رأوا أن في كتابته حسم كل خلاف.",
+        11.5,
     ),
     (
-        "ثم كانت الهجرة المباركة إلى المدينة المنورة، حيث أرسى دعائم الأخوة والسلام، وبنى المسجد، وجمع القلوب على المحبة والتكافل.",
-        22.0,
+        "كان عبد الله بن عباس إذا ذكر الحادثة يقول: يوم الخميس وما يوم الخميس، وتفيض عيناه بالدمع أسفاً على ما وقع.",
+        12.0,
     ),
     (
-        "وبعد سنوات من الكفاح والدعوة والحكمة، دخل مكة فاتحاً بالعفو والتسامح، قائلاً لأهلها: اذهبوا فأنتم الطلقاء.",
-        22.0,
+        "ومع ذلك، بقي النبي حريصاً على نصح أمته وتوجيهها فيما تبقى من كلماته ووصاياه الجامعة.",
+        11.0,
     ),
     (
-        "وفي حجة الوداع خطب في الناس خطبته الجامعة، مؤكداً على حرمة الدماء والأموال والأعراض، وعلى المساواة وحسن المعاملة والتمسك بالكتاب والسنة.",
-        24.0,
+        "من تلك الوصايا المروية: إخراج المشركين من جزيرة العرب، وإكرام الوفود وحسن وفادتهم كما كان يفعل.",
+        11.5,
     ),
     (
-        "وفي السنة الحادية عشرة للهجرة، اشتد به المرض في المدينة المنورة، فانتقل إلى الرفيق الأعلى راضياً مرضياً، تاركاً رسالة خالدة وذكراً عطراً لا يغيب.",
-        24.0,
+        "تبقى حادثة يوم الخميس درساً بليغاً في خطورة الاختلاف واللغط عند اللحظات الحاسمة، وفي لزوم الأدب والسكينة.",
+        12.0,
     ),
 ]
 
@@ -77,70 +78,15 @@ def rgba_int(r: float, g: float, b: float, a: float) -> Tuple[int, int, int, int
     )
 
 
-def scene_mode_at(t: float, total_duration: float) -> Tuple[str, float]:
-    walk_end = max(12.0, total_duration * 0.28)
-    blend_window = 3.0
-    if t < walk_end - blend_window:
-        return "walk", 0.0
-    if t < walk_end + blend_window:
-        prog = clamp((t - (walk_end - blend_window)) / (2.0 * blend_window), 0.0, 1.0)
-        return "transition", prog
-    return "morning_tree", 1.0
-
-
-def lightning_intensity(t: float, morning_mix: float) -> float:
-    if morning_mix > 0.35:
-        return 0.0
-    period = 14.0
-    local_t = t % period
-    flashes = [
-        (3.2, 0.22),
-        (3.45, 0.14),
-        (8.6, 0.24),
-        (8.9, 0.15),
-    ]
-    val = 0.0
-    for start, dur in flashes:
-        if start <= local_t <= start + dur:
-            x = clamp((local_t - start) / dur, 0.0, 1.0)
-            s = max(0.0, math.sin(math.pi * x))
-            pulse = s ** 1.6
-            if pulse > val:
-                val = pulse
-    return clamp(val * (1.0 - morning_mix * 2.5), 0.0, 1.0)
-
-
-def build_ambient_audio(duration: float, morning_start: float, out_amb_mp3: str) -> bool:
+def build_ambient_audio(duration: float, out_amb_mp3: str) -> bool:
     if not shutil.which("ffmpeg"):
         return False
 
     dur_str = f"{max(6.0, duration):.2f}"
-    m_start = max(2.0, min(duration - 2.0, morning_start))
-    m_end = max(m_start + 1.0, duration)
-
-    thunder_expr = (
-        "0.02"
-        "+1.8*between(mod(t,14),3.4,5.0)*sin(PI*(mod(t,14)-3.4)/1.6)"
-        "+1.9*between(mod(t,14),8.8,10.5)*sin(PI*(mod(t,14)-8.8)/1.7)"
-    )
-
-    birds_expr = (
-        f"0.22*between(t,{m_start:.2f},{m_end:.2f})*"
-        "(0.5+0.5*sin(2*PI*3.7*t))*(0.5+0.5*sin(2*PI*1.3*t+0.7))"
-    )
-
     filter_complex = (
-        f"anoisesrc=color=pink:amplitude=0.14:duration={dur_str},highpass=f=900,lowpass=f=4500,"
-        f"volume='0.45*(1-0.82*between(t,{m_start:.2f},{m_end:.2f}))'[rain];"
-        f"anoisesrc=color=brown:amplitude=0.22:duration={dur_str},lowpass=f=240,"
-        f"volume='0.52-0.25*between(t,{m_start:.2f},{m_end:.2f})'[wind];"
-        f"anoisesrc=color=brown:amplitude=0.65:duration={dur_str},lowpass=f=110,"
-        f"volume='({thunder_expr})*(1-between(t,{m_start:.2f},{m_end:.2f}))':eval=frame[thunder];"
-        f"sine=frequency=2850:duration={dur_str},bandpass=f=2950:w=420,"
-        f"volume='{birds_expr}':eval=frame[bird1];"
-        f"sine=frequency=3420:duration={dur_str},bandpass=f=3450:w=480,"
-        f"volume='0.18*between(t,{m_start:.2f},{m_end:.2f})*(0.5+0.5*sin(2*PI*5.2*t+1.4))*(0.5+0.5*sin(2*PI*0.9*t))':eval=frame[bird2];"
-        f"[rain][wind][thunder][bird1][bird2]amix=inputs=5:duration=first:dropout_transition=2,volume=0.90[amb]"
+        f"anoisesrc=color=brown:amplitude=0.14:duration={dur_str},lowpass=f=190,volume=0.45[breeze];"
+        f"anoisesrc=color=pink:amplitude=0.05:duration={dur_str},highpass=f=600,lowpass=f=2600,volume=0.18[room];"
+        f"[breeze][room]amix=inputs=2:duration=first:dropout_transition=2,volume=0.75[amb]"
     )
     cmd = [
         "ffmpeg",
@@ -198,10 +144,9 @@ async def synthesize_narration_and_mix(
                 pass
 
             timed_segments.append((text, current_t, current_t + duration))
-            current_t += duration + 0.45
+            current_t += duration + 0.35
 
-        total_dur = max(60.0, current_t + 1.0)
-        morning_start = max(12.0, total_dur * 0.28)
+        total_dur = max(45.0, current_t + 0.8)
 
         if part_files and shutil.which("ffmpeg"):
             narration_file = os.path.join(tmpdir, "narration_only.mp3")
@@ -216,7 +161,7 @@ async def synthesize_narration_and_mix(
                     "-i",
                     "anullsrc=r=24000:cl=mono",
                     "-t",
-                    "0.45",
+                    "0.35",
                     "-q:a",
                     "4",
                     silence_file,
@@ -253,7 +198,7 @@ async def synthesize_narration_and_mix(
             )
 
         amb_file = os.path.join(tmpdir, "ambient.mp3")
-        has_amb = build_ambient_audio(total_dur, morning_start, amb_file)
+        has_amb = build_ambient_audio(total_dur, amb_file)
         has_nar = os.path.exists(narration_file) and os.path.getsize(narration_file) > 0
 
         if shutil.which("ffmpeg"):
@@ -267,7 +212,7 @@ async def synthesize_narration_and_mix(
                         "-i",
                         amb_file,
                         "-filter_complex",
-                        "[0:a]volume=1.35[v];[1:a]volume=0.52[a];[v][a]amix=inputs=2:duration=longest:dropout_transition=2[out]",
+                        "[0:a]volume=1.35[v];[1:a]volume=0.45[a];[v][a]amix=inputs=2:duration=longest:dropout_transition=2[out]",
                         "-map",
                         "[out]",
                         "-c:a",
@@ -306,270 +251,127 @@ def speech_activity_and_mouth_pulse(t: float, timed_segments: List[Tuple[str, fl
     return speaking, clamp(mouth_pulse, 0.0, 1.0)
 
 
-def draw_ancient_civilization_and_trees(
-    canvas: Image.Image,
-    horizon_y: float,
-    t: float,
-    flash: float,
-    morning_mix: float,
-) -> Image.Image:
-    scroll_x = (t * 28.0 * (1.0 - morning_mix)) % WIDTH
-    layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-
-    arch_col = rgba_int(
-        lerp(38, 125, morning_mix) + 55 * flash,
-        lerp(33, 102, morning_mix) + 58 * flash,
-        lerp(42, 82, morning_mix) + 72 * flash,
-        235,
-    )
-
-    buildings = [
-        (80, horizon_y - 95, 110, 115, True),
-        (195, horizon_y - 68, 85, 88, False),
-        (285, horizon_y - 52, 65, 72, False),
-        (710, horizon_y - 62, 78, 82, False),
-        (795, horizon_y - 108, 125, 128, True),
-        (925, horizon_y - 75, 92, 95, False),
-    ]
-    for bx, by, bw, bh, has_dome in buildings:
-        draw.rectangle([bx, by, bx + bw, by + bh], fill=arch_col)
-        win_col = rgba_int(22, 20, 28, 190) if morning_mix < 0.5 else rgba_int(85, 68, 52, 160)
-        for wx in range(int(bx + 18), int(bx + bw - 18), 28):
-            draw.rectangle([wx, by + 22, wx + 12, by + 44], fill=win_col)
-        if has_dome:
-            dome_r = bw * 0.45
-            d_cx = bx + bw * 0.5
-            draw.pieslice(
-                [d_cx - dome_r, by - dome_r, d_cx + dome_r, by + dome_r],
-                start=180,
-                end=360,
-                fill=arch_col,
-            )
-
-    side_trees = [
-        (125, horizon_y + 45, 250, -1.0, 0.0),
-        (975, horizon_y + 60, 195, 0.8, 0.7),
-    ]
-    leaf_rgb = (
-        lerp(24, 48, morning_mix) + 48 * flash,
-        lerp(36, 118, morning_mix) + 56 * flash,
-        lerp(32, 54, morning_mix) + 64 * flash,
-    )
-    trunk_rgb = (
-        lerp(44, 88, morning_mix) + 45 * flash,
-        lerp(32, 58, morning_mix) + 40 * flash,
-        lerp(26, 38, morning_mix) + 38 * flash,
-    )
-    leaf_col = rgba_int(leaf_rgb[0], leaf_rgb[1], leaf_rgb[2], 245)
-    trunk_col = rgba_int(trunk_rgb[0], trunk_rgb[1], trunk_rgb[2], 250)
-
-    for tx, ty, th, lean, ph in side_trees:
-        sway = (math.sin(t * 1.85 + ph) * 18.0 + math.cos(t * 3.2 + ph) * 6.0) * lean
-        mid_x = tx + sway * 0.45
-        mid_y = ty - th * 0.52
-        top_x = tx + sway
-        top_y = ty - th
-
-        draw.line([(tx, ty), (mid_x, mid_y), (top_x, top_y)], fill=trunk_col, width=14)
-        for b_idx in range(-2, 3):
-            b_angle = -math.pi * 0.5 + b_idx * 0.42 + math.sin(t * 2.3 + ph + b_idx) * 0.14
-            b_len = th * (0.28 if abs(b_idx) < 2 else 0.22)
-            end_x = top_x + math.cos(b_angle) * b_len
-            end_y = top_y + math.sin(b_angle) * b_len
-            draw.line([(top_x, top_y + 12), (end_x, end_y)], fill=trunk_col, width=7)
-            cr = 34 + (2 - abs(b_idx)) * 8
-            draw.ellipse([end_x - cr, end_y - cr * 0.75, end_x + cr, end_y + cr * 0.75], fill=leaf_col)
-        draw.ellipse([top_x - 56, top_y - 42, top_x + 56, top_y + 32], fill=leaf_col)
-
-    if morning_mix > 0.02:
-        t_alpha = 250.0 * morning_mix
-        big_x = WIDTH * 0.50
-        big_base_y = horizon_y + 135.0
-        big_top_y = horizon_y - 265.0
-        sway_big = math.sin(t * 1.4) * 14.0
-        big_trunk = rgba_int(trunk_rgb[0], trunk_rgb[1], trunk_rgb[2], t_alpha)
-        big_leaf = rgba_int(leaf_rgb[0], leaf_rgb[1], leaf_rgb[2], t_alpha)
-        bright_leaf = rgba_int(
-            lerp(42, 82, morning_mix),
-            lerp(65, 152, morning_mix),
-            lerp(45, 68, morning_mix),
-            t_alpha,
-        )
-
-        draw.line(
-            [(big_x, big_base_y), (big_x + sway_big * 0.5, (big_base_y + big_top_y) * 0.5), (big_x + sway_big, big_top_y)],
-            fill=big_trunk,
-            width=28,
-        )
-        for b_i in range(-3, 4):
-            ang = -math.pi * 0.5 + b_i * 0.34 + math.sin(t * 1.7 + b_i) * 0.08
-            blen = 165.0
-            bx2 = big_x + sway_big + math.cos(ang) * blen
-            by2 = big_top_y + 25.0 + math.sin(ang) * blen
-            draw.line([(big_x + sway_big, big_top_y + 20.0), (bx2, by2)], fill=big_trunk, width=12)
-            draw.ellipse([bx2 - 88, by2 - 64, bx2 + 88, by2 + 64], fill=big_leaf)
-
-        draw.ellipse([big_x + sway_big - 230, big_top_y - 140, big_x + sway_big + 230, big_top_y + 70], fill=big_leaf)
-        draw.ellipse([big_x + sway_big - 170, big_top_y - 165, big_x + sway_big + 150, big_top_y + 20], fill=bright_leaf)
-
-    sand_col = rgba_int(
-        lerp(62, 168, morning_mix) + 48 * flash,
-        lerp(46, 134, morning_mix) + 42 * flash,
-        lerp(34, 92, morning_mix) + 38 * flash,
-        120,
-    )
-    for r_i in range(4):
-        ry = horizon_y + 125 + r_i * 42
-        pts = []
-        for x in range(-60, WIDTH + 120, 60):
-            wx = ((x - scroll_x * (0.7 + r_i * 0.25)) % (WIDTH + 180)) - 90
-            wy = ry + math.sin(x * 0.01 + t * 2.0 + r_i) * 5.0
-            pts.append((wx, wy))
-        if len(pts) >= 2:
-            draw.line(pts, fill=sand_col, width=3)
-
-    return Image.alpha_composite(canvas.convert("RGBA"), layer.filter(ImageFilter.GaussianBlur(radius=1.0))).convert("RGB")
-
-
-def build_sky_clouds_lightning_and_rain(t: float, morning_mix: float) -> Tuple[Image.Image, float, float]:
-    flash = lightning_intensity(t, morning_mix)
-    walk_scroll = t * 55.0 * (1.0 - morning_mix)
-    drift_y = math.cos(t * 0.16) * 8.0
-
-    top_rgb = (
-        int(lerp(10, 66, morning_mix) + 95 * flash),
-        int(lerp(15, 128, morning_mix) + 108 * flash),
-        int(lerp(30, 196, morning_mix) + 135 * flash),
-    )
-    mid_rgb = (
-        int(lerp(24, 138, morning_mix) + 85 * flash),
-        int(lerp(32, 178, morning_mix) + 95 * flash),
-        int(lerp(52, 214, morning_mix) + 118 * flash),
-    )
-    hor_rgb = (
-        int(lerp(74, 232, morning_mix) + 75 * flash),
-        int(lerp(52, 192, morning_mix) + 68 * flash),
-        int(lerp(38, 136, morning_mix) + 78 * flash),
-    )
+def build_tent_environment(t: float) -> Tuple[Image.Image, float]:
+    sway = math.sin(t * 0.85) * 6.0
+    top_rgb = (24, 21, 26)
+    mid_rgb = (58, 43, 33)
+    floor_rgb = (94, 71, 50)
 
     img = Image.new("RGB", (WIDTH, HEIGHT), top_rgb)
     draw = ImageDraw.Draw(img)
 
-    horizon_y = int(HEIGHT * 0.64 + drift_y * 0.35)
-    for y in range(0, horizon_y + 40, 4):
-        ratio = clamp(y / max(1, horizon_y), 0.0, 1.0)
-        if ratio < 0.65:
-            k = ratio / 0.65
+    horizon_y = int(HEIGHT * 0.58)
+    for y in range(0, HEIGHT, 6):
+        if y < horizon_y:
+            k = clamp(y / max(1, horizon_y), 0.0, 1.0)
             r = int(lerp(top_rgb[0], mid_rgb[0], k))
             g = int(lerp(top_rgb[1], mid_rgb[1], k))
             b = int(lerp(top_rgb[2], mid_rgb[2], k))
         else:
-            k = (ratio - 0.65) / 0.35
-            r = int(lerp(mid_rgb[0], hor_rgb[0], k))
-            g = int(lerp(mid_rgb[1], hor_rgb[1], k))
-            b = int(lerp(mid_rgb[2], hor_rgb[2], k))
-        draw.rectangle([0, y, WIDTH, y + 4], fill=(r, g, b))
+            k = clamp((y - horizon_y) / max(1, HEIGHT - horizon_y), 0.0, 1.0)
+            r = int(lerp(mid_rgb[0], floor_rgb[0], k))
+            g = int(lerp(mid_rgb[1], floor_rgb[1], k))
+            b = int(lerp(mid_rgb[2], floor_rgb[2], k))
+        draw.rectangle([0, y, WIDTH, y + 6], fill=(r, g, b))
 
-    if morning_mix > 0.05:
-        sun_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        sdraw_sun = ImageDraw.Draw(sun_layer)
-        sun_x = WIDTH * 0.78
-        sun_y = horizon_y - 260
-        s_alpha = 220.0 * morning_mix
-        sdraw_sun.ellipse([sun_x - 140, sun_y - 140, sun_x + 140, sun_y + 140], fill=rgba_int(255, 235, 175, s_alpha * 0.35))
-        sdraw_sun.ellipse([sun_x - 68, sun_y - 68, sun_x + 68, sun_y + 68], fill=rgba_int(255, 246, 210, s_alpha))
-        img = Image.alpha_composite(img.convert("RGBA"), sun_layer.filter(ImageFilter.GaussianBlur(radius=16))).convert("RGB")
+    tent_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    tdraw = ImageDraw.Draw(tent_layer)
 
-    star_vis = clamp(1.0 - morning_mix * 1.35, 0.0, 1.0)
-    if star_vis > 0.02:
-        rng = random.Random(42)
-        star_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        sdraw = ImageDraw.Draw(star_layer)
-        for _ in range(125):
-            sx = rng.uniform(25, WIDTH - 25)
-            sy = rng.uniform(35, horizon_y - 110)
-            rad = rng.uniform(1.3, 3.6)
-            phase = rng.uniform(0.0, math.tau)
-            twinkle = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 3.4 + phase))
-            alpha = int(clamp(240 * twinkle * (1.0 - 0.55 * flash) * star_vis, 0, 245))
-            if alpha > 5:
-                sdraw.ellipse([sx - rad, sy - rad, sx + rad, sy + rad], fill=rgba_int(255, 248, 225, alpha))
-                if rad > 2.6 and twinkle > 0.78:
-                    sdraw.line([(sx - rad * 2.2, sy), (sx + rad * 2.2, sy)], fill=rgba_int(255, 248, 225, alpha * 0.55), width=1)
-                    sdraw.line([(sx, sy - rad * 2.2), (sx, sy + rad * 2.2)], fill=rgba_int(255, 248, 225, alpha * 0.55), width=1)
-        img = Image.alpha_composite(img.convert("RGBA"), star_layer).convert("RGB")
+    apex_x = WIDTH * 0.50 + sway
+    apex_y = 290.0
+    left_outer_x = 35.0
+    right_outer_x = WIDTH - 35.0
+    eave_y = 770.0
+    base_y = 1480.0
 
-    cloud_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    cdraw = ImageDraw.Draw(cloud_layer)
-    cloud_rng = random.Random(108)
-    for _ in range(14):
-        base_cx = cloud_rng.uniform(-150, WIDTH + 250)
-        speed = cloud_rng.uniform(18.0, 42.0)
-        cx = ((base_cx + t * speed) % (WIDTH + 420)) - 210
-        cy = cloud_rng.uniform(70, horizon_y - 140)
-        cw = cloud_rng.uniform(160, 310)
-        ch = cloud_rng.uniform(42, 78)
-        c_col = rgba_int(
-            lerp(38, 248, morning_mix) + 145 * flash,
-            lerp(44, 248, morning_mix) + 155 * flash,
-            lerp(62, 255, morning_mix) + 185 * flash,
-            lerp(105, 70, morning_mix) + 85 * flash,
-        )
-        cdraw.ellipse([cx - cw * 0.5, cy - ch * 0.5, cx + cw * 0.5, cy + ch * 0.5], fill=c_col)
-        cdraw.ellipse([cx - cw * 0.25, cy - ch * 0.75, cx + cw * 0.35, cy + ch * 0.35], fill=c_col)
-
-    if flash > 0.12:
-        bolt_x = WIDTH * 0.72 + math.sin(t * 7.0) * 15.0
-        bolt_y = 60.0
-        pts = [(bolt_x, bolt_y)]
-        b_rng = random.Random(int(t * 10))
-        for _ in range(1, 7):
-            bolt_x += b_rng.uniform(-38, 38)
-            bolt_y += 65.0
-            pts.append((bolt_x, bolt_y))
-        cdraw.line(pts, fill=rgba_int(240, 248, 255, 235 * flash), width=6)
-
-    img = Image.alpha_composite(img.convert("RGBA"), cloud_layer.filter(ImageFilter.GaussianBlur(radius=14))).convert("RGB")
-    img = draw_ancient_civilization_and_trees(img, float(horizon_y), t, flash, morning_mix)
-
-    dune_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    ddraw = ImageDraw.Draw(dune_layer)
-    near_dune = []
-    dune_col = rgba_int(
-        lerp(34, 152, morning_mix) + 36 * flash,
-        lerp(25, 118, morning_mix) + 32 * flash,
-        lerp(22, 82, morning_mix) + 38 * flash,
-        255,
+    # ظل الخيمة الخارجي والعمق
+    tdraw.polygon(
+        [(apex_x, apex_y - 18), (left_outer_x - 15, eave_y + 15), (right_outer_x + 15, eave_y + 15)],
+        fill=rgba_int(28, 21, 17, 235),
     )
-    for x in range(-40, WIDTH + 80, 40):
-        wx = x
-        wy = horizon_y + 42 + 24 * math.sin((x + walk_scroll) * 0.0045 + 2.1) + drift_y * 0.5
-        near_dune.append((wx, wy))
-    near_dune.extend([(WIDTH + 80, HEIGHT), (-40, HEIGHT)])
-    ddraw.polygon(near_dune, fill=dune_col)
-    img = Image.alpha_composite(img.convert("RGBA"), dune_layer.filter(ImageFilter.GaussianBlur(radius=1.5))).convert("RGB")
 
-    rain_vis = clamp(1.0 - morning_mix * 1.5, 0.0, 1.0)
-    if rain_vis > 0.02:
-        rain_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        rdraw = ImageDraw.Draw(rain_layer)
-        rain_rng = random.Random(77)
-        wind_dx = -16.0 + math.sin(t * 1.6) * 5.0
-        drop_len = 28.0
-        r_col = rgba_int(205, 222, 245, 58 * rain_vis)
-        for _ in range(95):
-            rx_base = rain_rng.uniform(0, WIDTH + 120)
-            ry_base = rain_rng.uniform(0, HEIGHT)
-            rx = (rx_base + t * (-190.0 + wind_dx * 2.0)) % (WIDTH + 120) - 60
-            ry = (ry_base + t * 1350.0) % HEIGHT
-            rdraw.line([(rx, ry), (rx + wind_dx * 0.45, ry + drop_len)], fill=r_col, width=2)
-        img = Image.alpha_composite(img.convert("RGBA"), rain_layer).convert("RGB")
+    # سقف الخيمة الرئيسي (نسيج داكن مائل للرملي/البني الداكن)
+    roof_pts = [
+        (apex_x, apex_y),
+        (left_outer_x, eave_y),
+        (WIDTH * 0.24, eave_y + 38),
+        (WIDTH * 0.76, eave_y + 38),
+        (right_outer_x, eave_y),
+    ]
+    tdraw.polygon(roof_pts, fill=rgba_int(66, 48, 36, 248))
 
-    return img, float(horizon_y), flash
+    # خطوط ثنايا القماش والأعمدة الداعمة
+    for i in range(-4, 5):
+        target_x = WIDTH * 0.50 + i * 115.0 + sway * 0.4
+        tdraw.line(
+            [(apex_x, apex_y + 8), (target_x, eave_y + 20)],
+            fill=rgba_int(42, 30, 22, 145),
+            width=5,
+        )
+
+    # جانبا الخيمة المفتوحة من الوسط لاستقبال الداخل
+    left_wall = [
+        (left_outer_x, eave_y),
+        (255, eave_y + 35),
+        (230, base_y),
+        (55, base_y),
+    ]
+    right_wall = [
+        (right_outer_x, eave_y),
+        (WIDTH - 255, eave_y + 35),
+        (WIDTH - 230, base_y),
+        (WIDTH - 55, base_y),
+    ]
+    tdraw.polygon(left_wall, fill=rgba_int(54, 39, 29, 245))
+    tdraw.polygon(right_wall, fill=rgba_int(54, 39, 29, 245))
+
+    # إضاءة داخلية دافئة تتمركز حول موضع النبي ﷺ داخل الخيمة
+    lamp_flicker = 1.0 + 0.05 * math.sin(t * 4.2) + 0.03 * math.cos(t * 7.1)
+    lamp_x = WIDTH * 0.50 + sway * 0.25
+    lamp_y = 665.0
+    tdraw.ellipse(
+        [lamp_x - 360 * lamp_flicker, lamp_y - 260 * lamp_flicker, lamp_x + 360 * lamp_flicker, lamp_y + 340 * lamp_flicker],
+        fill=rgba_int(235, 185, 112, 56),
+    )
+    tdraw.ellipse(
+        [lamp_x - 190 * lamp_flicker, lamp_y - 150 * lamp_flicker, lamp_x + 190 * lamp_flicker, lamp_y + 210 * lamp_flicker],
+        fill=rgba_int(255, 218, 152, 72),
+    )
+
+    # بساط أرضي داخل الخيمة
+    rug_pts = [
+        (330, 1110),
+        (WIDTH - 330, 1110),
+        (WIDTH - 135, 1520),
+        (135, 1520),
+    ]
+    tdraw.polygon(rug_pts, fill=rgba_int(112, 56, 42, 165))
+    tdraw.polygon(
+        [(365, 1135), (WIDTH - 365, 1135), (WIDTH - 180, 1495), (180, 1495)],
+        fill=rgba_int(142, 98, 56, 110),
+    )
+
+    # حبال تثبيت الخيمة
+    tdraw.line([(left_outer_x + 10, eave_y), (18, 1360)], fill=rgba_int(155, 132, 102, 135), width=4)
+    tdraw.line([(right_outer_x - 10, eave_y), (WIDTH - 18, 1360)], fill=rgba_int(155, 132, 102, 135), width=4)
+
+    img = Image.alpha_composite(img.convert("RGBA"), tent_layer.filter(ImageFilter.GaussianBlur(radius=3.0))).convert("RGB")
+
+    # ذرات غبار خفيفة أو نور ناعم داخل الخيمة
+    dust_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    ddraw = ImageDraw.Draw(dust_layer)
+    rng = random.Random(2026)
+    for _ in range(36):
+        dx = rng.uniform(220, WIDTH - 220) + math.sin(t * 0.9 + rng.uniform(0, 6.28)) * 12.0
+        dy = rng.uniform(430, 1380) + math.cos(t * 0.7 + rng.uniform(0, 6.28)) * 10.0
+        dr = rng.uniform(2.0, 5.0)
+        ddraw.ellipse([dx - dr, dy - dr, dx + dr, dy + dr], fill=rgba_int(255, 226, 175, 42))
+
+    img = Image.alpha_composite(img.convert("RGBA"), dust_layer.filter(ImageFilter.GaussianBlur(radius=1.5))).convert("RGB")
+    return img, float(horizon_y)
 
 
-def draw_robed_character(
+def draw_seated_figure(
     canvas: Image.Image,
     cx: float,
     base_y: float,
@@ -578,79 +380,51 @@ def draw_robed_character(
     phase_offset: float,
     speaking: float,
     mouth_pulse: float,
-    is_walking: bool,
-    flash: float = 0.0,
+    is_prophet: bool = False,
     hand_side: int = 1,
     robe_tint: Tuple[int, int, int] = (116, 76, 42),
     tunic_tint: Tuple[int, int, int] = (222, 210, 188),
     turban_tint: Tuple[int, int, int] = (54, 92, 68),
 ) -> None:
-    if is_walking:
-        walk_freq = 4.6
-        stride_phase = t * walk_freq + phase_offset
-        step_forward_x = math.sin(stride_phase) * (14.0 * scale)
-        bob_y = abs(math.sin(stride_phase)) * (8.5 * scale)
-        body_sway = math.cos(stride_phase) * (8.5 * scale)
-    else:
-        stride_phase = t * 1.4 + phase_offset
-        step_forward_x = math.sin(t * 0.9 + phase_offset) * (3.0 * scale)
-        bob_y = math.sin(t * 1.8 + phase_offset) * (2.5 * scale)
-        body_sway = math.sin(t * 1.1 + phase_offset) * (4.0 * scale)
+    breath = math.sin(t * 1.6 + phase_offset)
+    body_sway = breath * (3.5 * scale) + speaking * math.sin(t * 2.8 + phase_offset) * (3.0 * scale)
+    bob_y = breath * (2.0 * scale)
 
-    hip_y = base_y - (118 * scale if is_walking else 62 * scale) - bob_y
-    hip_x = cx + step_forward_x * 0.45 + body_sway * 0.35
+    hip_y = base_y - 54 * scale - bob_y
+    hip_x = cx + body_sway * 0.35
 
-    shoulder_x = cx + step_forward_x * 0.65 + body_sway * 0.85
-    shoulder_y = base_y - (312 * scale if is_walking else 238 * scale) - bob_y * 1.1
+    shoulder_x = cx + body_sway * 0.85
+    shoulder_y = base_y - 216 * scale - bob_y * 1.1
 
-    head_tilt = math.sin(stride_phase * 0.5 + phase_offset) * 0.045 + math.sin(t * 1.5 + phase_offset) * (0.04 * speaking)
-    head_nod = math.sin(stride_phase * 2.0) * (2.2 * scale) + math.sin(t * 3.1 + phase_offset) * (3.5 * scale * speaking)
-    head_x = shoulder_x + math.sin(head_tilt) * (42.0 * scale)
-    head_y = shoulder_y - 74.0 * scale + head_nod
+    head_tilt = math.sin(t * 1.2 + phase_offset) * 0.04 + speaking * math.sin(t * 2.4 + phase_offset) * 0.045
+    head_nod = math.sin(t * 2.9 + phase_offset) * (3.2 * scale * speaking)
+    head_x = shoulder_x + math.sin(head_tilt) * (36.0 * scale)
+    head_y = shoulder_y - 68.0 * scale + head_nod
 
-    r_col = rgba_int(robe_tint[0] + 28 * flash, robe_tint[1] + 28 * flash, robe_tint[2] + 34 * flash, 248)
-    tu_col = rgba_int(tunic_tint[0] + 18 * flash, tunic_tint[1] + 18 * flash, tunic_tint[2] + 20 * flash, 248)
-    tb_col = rgba_int(turban_tint[0] + 24 * flash, turban_tint[1] + 26 * flash, turban_tint[2] + 24 * flash, 250)
+    r_col = rgba_int(robe_tint[0], robe_tint[1], robe_tint[2], 246)
+    tu_col = rgba_int(tunic_tint[0], tunic_tint[1], tunic_tint[2], 246)
+    tb_col = rgba_int(turban_tint[0], turban_tint[1], turban_tint[2], 248)
 
     fig_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     fdraw = ImageDraw.Draw(fig_layer)
 
-    if is_walking:
-        leg_w = max(8, int(22 * scale))
-        for leg_idx, side_sign in enumerate((-1.0, 1.0)):
-            l_phase = stride_phase + (0.0 if leg_idx == 0 else math.pi)
-            stride_x = math.sin(l_phase) * (34.0 * scale)
-            foot_lift = max(0.0, math.cos(l_phase)) * (22.0 * scale)
+    # ظل الجلوس على الأرض/البساط
+    fdraw.ellipse(
+        [cx - 86 * scale, base_y - 16 * scale, cx + 86 * scale, base_y + 18 * scale],
+        fill=rgba_int(26, 17, 11, 88),
+    )
 
-            l_hip_x = hip_x + side_sign * (22 * scale)
-            l_hip_y = hip_y
-            foot_x = l_hip_x + stride_x
-            foot_y = base_y - foot_lift
+    # الجلسة الأرضية للثوب والرداء
+    sit_w = 158 * scale
+    fdraw.ellipse(
+        [hip_x - sit_w * 0.62, base_y - 28 * scale, hip_x + sit_w * 0.62, base_y + 10 * scale],
+        fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 238),
+    )
 
-            knee_x = (l_hip_x + foot_x) * 0.5 + (10.0 * scale if stride_x > 0 else -4.0 * scale)
-            knee_y = (l_hip_y + foot_y) * 0.5 - foot_lift * 0.35
-
-            fdraw.line([(l_hip_x, l_hip_y), (knee_x, knee_y), (foot_x, foot_y)], fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 245), width=leg_w)
-            fdraw.ellipse(
-                [foot_x - 14 * scale, foot_y - 7 * scale, foot_x + 22 * scale, foot_y + 9 * scale],
-                fill=rgba_int(72, 46, 30, 245),
-            )
-
-        for d_i in range(4):
-            dust_x = cx - (25 + d_i * 18) * scale + math.sin(stride_phase * 2.0 + d_i) * (10 * scale)
-            dust_y = base_y - (3 + d_i * 4) * scale
-            dust_r = (5 + d_i * 2) * scale
-            fdraw.ellipse([dust_x - dust_r, dust_y - dust_r * 0.6, dust_x + dust_r, dust_y + dust_r * 0.6], fill=rgba_int(185, 162, 132, 75))
-    else:
-        sit_w = 136 * scale
-        fdraw.ellipse(
-            [hip_x - sit_w * 0.6, base_y - 22 * scale, hip_x + sit_w * 0.6, base_y + 12 * scale],
-            fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 235),
-        )
-
-    tunic_top_w = 96 * scale
-    tunic_bot_w = 148 * scale if is_walking else 156 * scale
-    bot_y_val = (hip_y + 28 * scale) if is_walking else (base_y - 8 * scale)
+    # الجذع والثوب
+    tunic_top_w = 94 * scale
+    tunic_bot_w = 154 * scale
+    bot_y_val = base_y - 8 * scale
     tunic_pts = [
         (shoulder_x - tunic_top_w * 0.5, shoulder_y),
         (shoulder_x + tunic_top_w * 0.5, shoulder_y),
@@ -660,239 +434,245 @@ def draw_robed_character(
     fdraw.polygon(tunic_pts, fill=tu_col)
 
     for fold_i in range(-2, 3):
-        fx_top = shoulder_x + fold_i * (15 * scale)
-        fx_bot = hip_x + fold_i * (22 * scale) + math.sin(stride_phase + fold_i) * (3 * scale)
+        fx_top = shoulder_x + fold_i * (14 * scale)
+        fx_bot = hip_x + fold_i * (21 * scale)
         fdraw.line(
-            [(fx_top, shoulder_y + 18 * scale), (fx_bot, bot_y_val - 6 * scale)],
-            fill=rgba_int(145, 130, 110, 110),
+            [(fx_top, shoulder_y + 16 * scale), (fx_bot, bot_y_val - 6 * scale)],
+            fill=rgba_int(132, 116, 96, 100),
             width=max(2, int(3 * scale)),
         )
 
-    belt_y = shoulder_y + 104 * scale
-    belt_half_w = 54 * scale
+    # الحزام
+    belt_y = shoulder_y + 96 * scale
+    belt_half_w = 50 * scale
     fdraw.rectangle(
-        [shoulder_x - belt_half_w, belt_y - 9 * scale, shoulder_x + belt_half_w, belt_y + 9 * scale],
-        fill=rgba_int(122, 46, 36, 235),
+        [shoulder_x - belt_half_w, belt_y - 8 * scale, shoulder_x + belt_half_w, belt_y + 8 * scale],
+        fill=rgba_int(114, 44, 34, 230),
     )
 
-    cloak_sway = body_sway * 1.15 + math.sin(stride_phase - 0.5) * (7 * scale)
+    # العباءة الجانبية
+    cloak_sway = body_sway * 1.1 + math.sin(t * 1.3 + phase_offset) * (4.0 * scale)
     left_cloak = [
-        (shoulder_x - 52 * scale, shoulder_y - 6 * scale),
-        (shoulder_x - 106 * scale + cloak_sway * 0.5, shoulder_y + 102 * scale),
-        (hip_x - 128 * scale + cloak_sway, bot_y_val - 4 * scale),
-        (hip_x - 36 * scale + cloak_sway * 0.4, bot_y_val - 2 * scale),
-        (shoulder_x - 24 * scale, shoulder_y + 122 * scale),
+        (shoulder_x - 48 * scale, shoulder_y - 4 * scale),
+        (shoulder_x - 98 * scale + cloak_sway * 0.4, shoulder_y + 94 * scale),
+        (hip_x - 118 * scale + cloak_sway, bot_y_val - 4 * scale),
+        (hip_x - 32 * scale + cloak_sway * 0.3, bot_y_val - 2 * scale),
+        (shoulder_x - 22 * scale, shoulder_y + 112 * scale),
     ]
     right_cloak = [
-        (shoulder_x + 52 * scale, shoulder_y - 6 * scale),
-        (shoulder_x + 106 * scale + cloak_sway * 0.5, shoulder_y + 102 * scale),
-        (hip_x + 128 * scale + cloak_sway, bot_y_val - 4 * scale),
-        (hip_x + 36 * scale + cloak_sway * 0.4, bot_y_val - 2 * scale),
-        (shoulder_x + 24 * scale, shoulder_y + 122 * scale),
+        (shoulder_x + 48 * scale, shoulder_y - 4 * scale),
+        (shoulder_x + 98 * scale + cloak_sway * 0.4, shoulder_y + 94 * scale),
+        (hip_x + 118 * scale + cloak_sway, bot_y_val - 4 * scale),
+        (hip_x + 32 * scale + cloak_sway * 0.3, bot_y_val - 2 * scale),
+        (shoulder_x + 22 * scale, shoulder_y + 112 * scale),
     ]
     fdraw.polygon(left_cloak, fill=r_col)
     fdraw.polygon(right_cloak, fill=r_col)
-    fdraw.line([left_cloak[1], left_cloak[2]], fill=rgba_int(45, 28, 16, 135), width=max(2, int(4 * scale)))
-    fdraw.line([right_cloak[1], right_cloak[2]], fill=rgba_int(45, 28, 16, 135), width=max(2, int(4 * scale)))
 
-    hand_swing = (
-        math.sin(stride_phase + math.pi) * (18 * scale if is_walking else 8 * scale)
-        + speaking * math.sin(t * 4.5 + phase_offset) * (15 * scale)
-    )
-    hand_lift = math.cos(t * 1.8 + phase_offset) * (14 * scale) + speaking * (20 * scale)
+    # الذراع واليد (إشارة هادئة عند الكلام أو إنصات)
+    hand_swing = speaking * math.sin(t * 3.8 + phase_offset) * (12.0 * scale)
+    hand_lift = math.cos(t * 1.5 + phase_offset) * (6.0 * scale) + speaking * (15.0 * scale)
 
-    active_sh_x = shoulder_x + hand_side * (56 * scale)
-    active_sh_y = shoulder_y + 18 * scale
-    elbow_x = active_sh_x + hand_side * (34 * scale) + hand_swing * 0.4
-    elbow_y = active_sh_y + 50 * scale - hand_lift * 0.45
-    hand_x = elbow_x + hand_side * (24 * scale) + hand_swing * 0.8
-    hand_y = elbow_y - 36 * scale - hand_lift * 0.75
+    active_sh_x = shoulder_x + hand_side * (50 * scale)
+    active_sh_y = shoulder_y + 16 * scale
+    elbow_x = active_sh_x + hand_side * (28 * scale) + hand_swing * 0.35
+    elbow_y = active_sh_y + 44 * scale - hand_lift * 0.35
+    hand_x = elbow_x + hand_side * (18 * scale) + hand_swing * 0.75
+    hand_y = elbow_y - 26 * scale - hand_lift * 0.65
 
-    arm_w = max(8, int(24 * scale))
-    fdraw.line([(active_sh_x, active_sh_y), (elbow_x, elbow_y), (hand_x, hand_y)], fill=rgba_int(r_col[0], r_col[1], r_col[2], 245), width=arm_w)
-    palm_r = 14 * scale
-    fdraw.ellipse([hand_x - palm_r, hand_y - palm_r * 0.8, hand_x + palm_r, hand_y + palm_r * 0.8], fill=rgba_int(224, 196, 162, 240))
-    for f_idx in range(-1, 3):
-        fx = hand_x + hand_side * (8 * scale) + f_idx * (4 * scale)
-        fy = hand_y - (10 + f_idx * 2) * scale
-        fdraw.line([(hand_x + hand_side * (4 * scale), hand_y - 4 * scale), (fx, fy)], fill=rgba_int(224, 196, 162, 235), width=max(3, int(5 * scale)))
+    arm_w = max(8, int(21 * scale))
+    fdraw.line([(active_sh_x, active_sh_y), (elbow_x, elbow_y), (hand_x, hand_y)], fill=r_col, width=arm_w)
+    palm_r = 12 * scale
+    fdraw.ellipse([hand_x - palm_r, hand_y - palm_r * 0.8, hand_x + palm_r, hand_y + palm_r * 0.8], fill=rgba_int(218, 188, 152, 240))
 
     other_side = -hand_side
-    o_sh_x = shoulder_x + other_side * (54 * scale)
-    o_sh_y = shoulder_y + 20 * scale
-    o_swing = math.sin(stride_phase) * (22 * scale if is_walking else 6 * scale)
-    o_el_x = o_sh_x + other_side * (20 * scale) + o_swing * 0.5
-    o_el_y = o_sh_y + 66 * scale
-    o_hd_x = o_el_x + other_side * (14 * scale) + o_swing
-    o_hd_y = o_el_y + 40 * scale
-    fdraw.line([(o_sh_x, o_sh_y), (o_el_x, o_el_y), (o_hd_x, o_hd_y)], fill=rgba_int(r_col[0], r_col[1], r_col[2], 240), width=arm_w)
-    fdraw.ellipse([o_hd_x - 12 * scale, o_hd_y - 10 * scale, o_hd_x + 12 * scale, o_hd_y + 10 * scale], fill=rgba_int(224, 196, 162, 230))
+    o_sh_x = shoulder_x + other_side * (48 * scale)
+    o_sh_y = shoulder_y + 18 * scale
+    o_el_x = o_sh_x + other_side * (18 * scale)
+    o_el_y = o_sh_y + 56 * scale
+    o_hd_x = o_el_x + other_side * (12 * scale)
+    o_hd_y = o_el_y + 34 * scale
+    fdraw.line([(o_sh_x, o_sh_y), (o_el_x, o_el_y), (o_hd_x, o_hd_y)], fill=r_col, width=arm_w)
+    fdraw.ellipse([o_hd_x - 11 * scale, o_hd_y - 9 * scale, o_hd_x + 11 * scale, o_hd_y + 9 * scale], fill=rgba_int(218, 188, 152, 235))
 
+    # العمامة والرداء حول الرقبة
     scarf_y = shoulder_y + 4 * scale
-    fdraw.ellipse([shoulder_x - 56 * scale, scarf_y - 16 * scale, shoulder_x + 56 * scale, scarf_y + 22 * scale], fill=rgba_int(tb_col[0], tb_col[1], tb_col[2], 245))
+    fdraw.ellipse([shoulder_x - 52 * scale, scarf_y - 14 * scale, shoulder_x + 52 * scale, scarf_y + 18 * scale], fill=tb_col)
 
-    turban_y = head_y - 22 * scale
-    fdraw.ellipse([head_x - 44 * scale, turban_y - 26 * scale, head_x + 44 * scale, turban_y + 18 * scale], fill=tb_col)
+    turban_y = head_y - 20 * scale
+    fdraw.ellipse([head_x - 40 * scale, turban_y - 24 * scale, head_x + 40 * scale, turban_y + 16 * scale], fill=tb_col)
     fdraw.line(
-        [(head_x - 34 * scale, turban_y - 6 * scale), (head_x + 34 * scale, turban_y + 4 * scale)],
-        fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 165),
-        width=max(3, int(5 * scale)),
+        [(head_x - 30 * scale, turban_y - 5 * scale), (head_x + 30 * scale, turban_y + 3 * scale)],
+        fill=rgba_int(tu_col[0], tu_col[1], tu_col[2], 145),
+        width=max(2, int(4 * scale)),
     )
 
-    fig_layer = fig_layer.filter(ImageFilter.GaussianBlur(radius=1.0))
+    fig_layer = fig_layer.filter(ImageFilter.GaussianBlur(radius=1.2))
 
+    # الهالة النورانية والوجه بدون ملامح كارتونية
     glow_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow_layer)
 
-    halo_r = (95 + 18 * speaking + 14 * mouth_pulse) * scale
-    gdraw.ellipse([head_x - halo_r * 1.7, head_y - halo_r * 1.7, head_x + halo_r * 1.7, head_y + halo_r * 1.7], fill=rgba_int(255, 214, 130, 62))
-    gdraw.ellipse([head_x - halo_r * 1.15, head_y - halo_r * 1.15, head_x + halo_r * 1.15, head_y + halo_r * 1.15], fill=rgba_int(255, 236, 180, 125))
+    halo_base = 112.0 if is_prophet else 68.0
+    halo_r = (halo_base + 14 * speaking + 10 * mouth_pulse) * scale
+    gdraw.ellipse(
+        [head_x - halo_r * 1.75, head_y - halo_r * 1.75, head_x + halo_r * 1.75, head_y + halo_r * 1.75],
+        fill=rgba_int(255, 212, 128, 64 if is_prophet else 34),
+    )
+    gdraw.ellipse(
+        [head_x - halo_r * 1.15, head_y - halo_r * 1.15, head_x + halo_r * 1.15, head_y + halo_r * 1.15],
+        fill=rgba_int(255, 236, 182, 120 if is_prophet else 65),
+    )
 
-    face_r = 35 * scale
-    gdraw.ellipse([head_x - face_r, head_y - face_r * 1.05, head_x + face_r, head_y + face_r * 1.1], fill=rgba_int(255, 252, 238, 235))
+    face_r = 32 * scale
+    gdraw.ellipse(
+        [head_x - face_r, head_y - face_r * 1.05, head_x + face_r, head_y + face_r * 1.1],
+        fill=rgba_int(255, 250, 232, 235 if is_prophet else 190),
+    )
 
-    mouth_y = head_y + 14 * scale + mouth_pulse * (3.5 * scale)
-    mouth_rx = (9.0 + 7.5 * mouth_pulse) * scale
-    mouth_ry = (4.5 + 8.5 * mouth_pulse) * scale
-    if mouth_pulse > 0.08:
-        mouth_alpha = 100.0 + 145.0 * mouth_pulse
-        gdraw.ellipse([head_x - mouth_rx, mouth_y - mouth_ry, head_x + mouth_rx, mouth_y + mouth_ry], fill=rgba_int(255, 255, 250, mouth_alpha))
+    if mouth_pulse > 0.08 and is_prophet:
+        mouth_y = head_y + 12 * scale + mouth_pulse * (3.0 * scale)
+        mouth_rx = (8.0 + 6.0 * mouth_pulse) * scale
+        mouth_ry = (4.0 + 7.0 * mouth_pulse) * scale
+        gdraw.ellipse(
+            [head_x - mouth_rx, mouth_y - mouth_ry, head_x + mouth_rx, mouth_y + mouth_ry],
+            fill=rgba_int(255, 255, 248, 95.0 + 125.0 * mouth_pulse),
+        )
 
-    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=21 * scale))
+    glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=20 * scale))
 
     composed = Image.alpha_composite(canvas.convert("RGBA"), fig_layer)
     composed = Image.alpha_composite(composed, glow_layer)
     canvas.paste(composed.convert("RGB"), (0, 0))
 
 
+def apply_logo_overlay(canvas: Image.Image, logo_path: str) -> Image.Image:
+    if not logo_path or not os.path.exists(logo_path):
+        return canvas
+    try:
+        logo = Image.open(logo_path).convert("RGBA")
+        target_w = 136
+        ratio = target_w / max(1, logo.width)
+        target_h = max(1, int(logo.height * ratio))
+        logo = logo.resize((target_w, target_h), Image.Resampling.LANCZOS)
+        margin_x = 42
+        margin_y = 64
+        base_rgba = canvas.convert("RGBA")
+        base_rgba.alpha_composite(logo, (margin_x, margin_y))
+        return base_rgba.convert("RGB")
+    except Exception:
+        return canvas
+
+
 def render_frame(
     frame_idx: int,
     timed_segments: List[Tuple[str, float, float]],
-    total_duration: float,
 ) -> Image.Image:
     t = frame_idx / FPS
     speaking, mouth_pulse = speech_activity_and_mouth_pulse(t, timed_segments)
-    _, morning_mix = scene_mode_at(t, total_duration)
 
-    frame, horizon_y, flash = build_sky_clouds_lightning_and_rain(t, morning_mix)
-    ground_y = horizon_y + 215
+    frame, horizon_y = build_tent_environment(t)
+    ground_y = horizon_y + 225
 
-    if morning_mix < 0.55:
-        is_walk = True
-        draw_robed_character(
+    # الصف الخلفي من الصحابة داخل الخيمة
+    back_companions = [
+        (WIDTH * 0.22, ground_y - 24, 0.72, 0.4, (86, 68, 52), (208, 196, 174), (62, 86, 70)),
+        (WIDTH * 0.37, ground_y - 32, 0.75, 1.2, (74, 84, 98), (212, 202, 182), (90, 72, 50)),
+        (WIDTH * 0.63, ground_y - 32, 0.75, 2.0, (84, 66, 92), (206, 196, 178), (68, 82, 102)),
+        (WIDTH * 0.78, ground_y - 24, 0.72, 2.8, (104, 70, 44), (212, 202, 182), (86, 66, 48)),
+    ]
+    for idx_c, (cx_p, by_p, sc_p, ph_p, rb_c, tn_c, tb_c) in enumerate(back_companions):
+        draw_seated_figure(
             canvas=frame,
-            cx=WIDTH * 0.37,
-            base_y=ground_y,
-            scale=1.05,
+            cx=cx_p,
+            base_y=by_p,
+            scale=sc_p,
             t=t,
-            phase_offset=0.0,
-            speaking=speaking,
-            mouth_pulse=mouth_pulse,
-            is_walking=is_walk,
-            flash=flash,
-            hand_side=1,
-            robe_tint=(116, 76, 42),
-            tunic_tint=(222, 210, 188),
-            turban_tint=(54, 92, 68),
-        )
-        draw_robed_character(
-            canvas=frame,
-            cx=WIDTH * 0.67,
-            base_y=ground_y + 18,
-            scale=0.92,
-            t=t,
-            phase_offset=1.6,
-            speaking=speaking * 0.55,
-            mouth_pulse=mouth_pulse * 0.55,
-            is_walking=is_walk,
-            flash=flash,
-            hand_side=-1,
-            robe_tint=(84, 66, 92),
-            tunic_tint=(205, 196, 178),
-            turban_tint=(68, 82, 102),
+            phase_offset=ph_p,
+            speaking=0.0,
+            mouth_pulse=0.0,
+            is_prophet=False,
+            hand_side=1 if idx_c % 2 == 0 else -1,
+            robe_tint=rb_c,
+            tunic_tint=tn_c,
+            turban_tint=tb_c,
         )
 
-    if morning_mix >= 0.45:
-        back_companions = [
-            (WIDTH * 0.14, ground_y - 12, 0.72, 0.3, (96, 72, 54), (210, 198, 176), (62, 88, 72)),
-            (WIDTH * 0.30, ground_y - 18, 0.75, 1.1, (76, 86, 102), (214, 204, 184), (92, 74, 52)),
-            (WIDTH * 0.50, ground_y - 22, 0.78, 1.9, (112, 82, 48), (220, 210, 190), (54, 92, 68)),
-            (WIDTH * 0.70, ground_y - 18, 0.75, 2.7, (84, 66, 92), (206, 196, 178), (74, 86, 104)),
-            (WIDTH * 0.86, ground_y - 12, 0.72, 3.5, (104, 70, 44), (212, 202, 182), (86, 66, 48)),
-        ]
-        for idx_c, (cx_p, by_p, sc_p, ph_p, rb_c, tn_c, tb_c) in enumerate(back_companions):
-            draw_robed_character(
-                canvas=frame,
-                cx=cx_p,
-                base_y=by_p,
-                scale=sc_p,
-                t=t,
-                phase_offset=ph_p,
-                speaking=0.0,
-                mouth_pulse=0.0,
-                is_walking=False,
-                flash=0.0,
-                hand_side=1 if idx_c % 2 == 0 else -1,
-                robe_tint=rb_c,
-                tunic_tint=tn_c,
-                turban_tint=tb_c,
-            )
-
-        draw_robed_character(
+    # الصحابة على الجانبين داخل الخيمة
+    mid_companions = [
+        (WIDTH * 0.16, ground_y + 28, 0.84, 0.7, (72, 82, 96), (212, 202, 184), (96, 72, 48)),
+        (WIDTH * 0.31, ground_y + 38, 0.86, 1.5, (108, 74, 46), (218, 208, 188), (64, 88, 74)),
+        (WIDTH * 0.69, ground_y + 38, 0.86, 2.3, (84, 66, 92), (205, 196, 178), (68, 82, 102)),
+        (WIDTH * 0.84, ground_y + 28, 0.84, 3.1, (94, 78, 52), (214, 204, 184), (58, 90, 68)),
+    ]
+    for idx_m, (cx_m, by_m, sc_m, ph_m, rb_m, tn_m, tb_m) in enumerate(mid_companions):
+        draw_seated_figure(
             canvas=frame,
-            cx=WIDTH * 0.44,
-            base_y=ground_y + 12,
-            scale=0.95,
+            cx=cx_m,
+            base_y=by_m,
+            scale=sc_m,
             t=t,
-            phase_offset=0.0,
-            speaking=speaking,
-            mouth_pulse=mouth_pulse,
-            is_walking=False,
-            flash=0.0,
-            hand_side=1,
-            robe_tint=(116, 76, 42),
-            tunic_tint=(222, 210, 188),
-            turban_tint=(54, 92, 68),
+            phase_offset=ph_m,
+            speaking=0.0,
+            mouth_pulse=0.0,
+            is_prophet=False,
+            hand_side=-1 if idx_m % 2 == 0 else 1,
+            robe_tint=rb_m,
+            tunic_tint=tn_m,
+            turban_tint=tb_m,
         )
 
-        front_companions = [
-            (WIDTH * 0.12, ground_y + 34, 0.82, 0.6, (72, 82, 96), (212, 202, 184), (96, 72, 48)),
-            (WIDTH * 0.27, ground_y + 42, 0.84, 1.4, (108, 74, 46), (218, 208, 188), (64, 88, 74)),
-            (WIDTH * 0.63, ground_y + 24, 0.86, 2.2, (84, 66, 92), (205, 196, 178), (68, 82, 102)),
-            (WIDTH * 0.78, ground_y + 40, 0.83, 3.0, (94, 78, 52), (214, 204, 184), (58, 90, 68)),
-            (WIDTH * 0.91, ground_y + 32, 0.80, 3.8, (78, 68, 88), (208, 198, 180), (88, 70, 50)),
-        ]
-        for idx_f, (cx_f, by_f, sc_f, ph_f, rb_f, tn_f, tb_f) in enumerate(front_companions):
-            draw_robed_character(
-                canvas=frame,
-                cx=cx_f,
-                base_y=by_f,
-                scale=sc_f,
-                t=t,
-                phase_offset=ph_f,
-                speaking=0.0,
-                mouth_pulse=0.0,
-                is_walking=False,
-                flash=0.0,
-                hand_side=-1 if idx_f % 2 == 0 else 1,
-                robe_tint=rb_f,
-                tunic_tint=tn_f,
-                turban_tint=tb_f,
-            )
+    # النبي محمد ﷺ في موضع الصدارة داخل الخيمة
+    draw_seated_figure(
+        canvas=frame,
+        cx=WIDTH * 0.50,
+        base_y=ground_y + 14,
+        scale=1.02,
+        t=t,
+        phase_offset=0.0,
+        speaking=speaking,
+        mouth_pulse=mouth_pulse,
+        is_prophet=True,
+        hand_side=1,
+        robe_tint=(118, 78, 42),
+        tunic_tint=(226, 214, 192),
+        turban_tint=(52, 94, 68),
+    )
 
-    return frame
+    # صف أقرب للحضور حوله
+    front_companions = [
+        (WIDTH * 0.24, ground_y + 84, 0.90, 1.0, (98, 72, 48), (214, 204, 184), (74, 86, 104)),
+        (WIDTH * 0.76, ground_y + 84, 0.90, 2.6, (88, 66, 54), (210, 200, 180), (58, 90, 68)),
+    ]
+    for idx_f, (cx_f, by_f, sc_f, ph_f, rb_f, tn_f, tb_f) in enumerate(front_companions):
+        draw_seated_figure(
+            canvas=frame,
+            cx=cx_f,
+            base_y=by_f,
+            scale=sc_f,
+            t=t,
+            phase_offset=ph_f,
+            speaking=0.0,
+            mouth_pulse=0.0,
+            is_prophet=False,
+            hand_side=-1 if idx_f % 2 == 0 else 1,
+            robe_tint=rb_f,
+            tunic_tint=tn_f,
+            turban_tint=tb_f,
+        )
+
+    return apply_logo_overlay(frame, LOGO_PATH)
 
 
 def render_chunk_video(
     start_frame: int,
     end_frame: int,
     timed_segments: List[Tuple[str, float, float]],
-    total_duration: float,
     out_chunk_mp4: str,
 ) -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         for local_i, frame_idx in enumerate(range(start_frame, end_frame)):
-            img = render_frame(frame_idx, timed_segments, total_duration)
+            img = render_frame(frame_idx, timed_segments)
             img.save(os.path.join(tmpdir, f"frame_{local_i:05d}.png"), format="PNG")
 
         cmd = [
@@ -929,7 +709,7 @@ def main() -> None:
         for start_f in range(0, total_frames, frames_per_chunk):
             end_f = min(total_frames, start_f + frames_per_chunk)
             chunk_path = os.path.join(workdir, f"chunk_{chunk_idx:03d}.mp4")
-            render_chunk_video(start_f, end_f, timed_segments, total_duration, chunk_path)
+            render_chunk_video(start_f, end_f, timed_segments, chunk_path)
             chunk_files.append(chunk_path)
             chunk_idx += 1
 
